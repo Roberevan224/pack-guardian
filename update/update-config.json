@@ -1,0 +1,7 @@
+{
+  "channel": "stable",
+  "checkIntervalHours": 24,
+  "requireUserApproval": true,
+  "httpsOnly": true,
+  "allowDowngrade": false
+}
