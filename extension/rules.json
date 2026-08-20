@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1001,
+    "priority": 1,
+    "action": {"type": "block"},
+    "condition": {
+      "urlFilter": "||example-adult-category.invalid^",
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 1002,
+    "priority": 1,
+    "action": {"type": "block"},
+    "condition": {
+      "urlFilter": "||example-gambling-category.invalid^",
+      "resourceTypes": ["main_frame"]
+    }
+  }
+]
