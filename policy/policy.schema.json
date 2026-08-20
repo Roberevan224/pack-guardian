@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["profileId", "name", "enabled"],
+  "properties": {
+    "profileId": { "type": "string" },
+    "name": { "type": "string" },
+    "enabled": { "type": "boolean" },
+    "categories": { "type": "object" },
+    "blockedDomains": { "type": "array", "items": { "type": "string" } },
+    "allowedDomains": { "type": "array", "items": { "type": "string" } },
+    "schedule": { "type": "object" }
+  }
+}
