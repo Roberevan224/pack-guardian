@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pack Guardian</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #101318; color: #eef1f5; }
+    header { padding: 20px 24px; border-bottom: 1px solid #2b3038; }
+    main { max-width: 1000px; margin: auto; padding: 24px; }
+    .card { background: #171b22; border: 1px solid #2b3038; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+    button { padding: 10px 14px; border: 0; border-radius: 9px; cursor: pointer; }
+    .status { color: #9fb3c8; }
+  </style>
+</head>
+<body>
+  <header><strong>🐺 Pack Guardian</strong></header>
+  <main>
+    <section class="card">
+      <h1>Local Protection</h1>
+      <p id="status" class="status">Ready for setup.</p>
+      <button id="setup">Start setup</button>
+    </section>
+    <section class="card">
+      <h2>Protection modes</h2>
+      <p>Family · Organization · Local-only</p>
+    </section>
+    <section class="card">
+      <h2>Privacy</h2>
+      <p>Policy discovery is designed to be read-only and should not bypass another administrator's controls.</p>
+    </section>
+  </main>
+  <script>
+    document.getElementById('setup').addEventListener('click', () => {
+      document.getElementById('status').textContent = 'Setup wizard foundation is ready.';
+    });
+  </script>
+</body>
+</html>
