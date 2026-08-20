@@ -1,0 +1,14 @@
+{
+  "name": "pack-guardian",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first family and organization policy manager",
+  "main": "desktop/main.js",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check desktop/main.js"
+  },
+  "devDependencies": {
+    "electron": "^43.0.0"
+  }
+}
