@@ -6,9 +6,11 @@
   "main": "desktop/main.js",
   "scripts": {
     "start": "electron .",
-    "check": "node --check desktop/main.js"
+    "check": "node --check desktop/main.js",
+    "dist:x86": "electron-builder --win nsis --ia32 --publish never"
   },
   "devDependencies": {
-    "electron": "^43.0.0"
+    "electron": "43.0.0",
+    "electron-builder": "26.0.12"
   }
 }
