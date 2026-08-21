@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pack Guardian Security</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#0e1117;color:#eef1f5}main{max-width:520px;margin:auto;padding:32px 20px}.card{background:#171b22;border:1px solid #2b3038;border-radius:16px;padding:24px}h1{margin-top:0}label{display:block;margin:16px 0 7px;font-weight:650}input{width:100%;padding:12px;background:#0f1319;color:#fff;border:1px solid #39414d;border-radius:9px}button{margin-top:18px;padding:11px 16px;border:0;border-radius:9px;cursor:pointer;background:#d8e2ef;color:#111;font-weight:650}.secondary{background:#202732;color:#eef1f5}.muted{color:#9fb3c8}.error{color:#ffb4ab}.success{color:#a8d5ba}#message{min-height:24px;margin-top:14px}
+</style>
+</head>
+<body><main><div class="card">
+<h1>🐺 Pack Guardian Security</h1>
+<p class="muted" id="intro"></p>
+<form id="form">
+<label for="username">Administrator username</label><input id="username" autocomplete="username" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="new-password" minlength="10" required>
+<div id="confirmWrap"><label for="confirm">Confirm password</label><input id="confirm" type="password" autocomplete="new-password" minlength="10"></div>
+<button id="submit" type="submit">Create security login</button>
+<button id="back" type="button" class="secondary">Back</button>
+</form><div id="message" class="muted"></div>
+<p class="muted">Your password is converted to a salted PBKDF2 hash before storage. Pack Guardian does not store the plaintext password. If you forget it, use the documented administrator recovery/reset process rather than attempting to bypass the login.</p>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);const configured=localStorage.getItem('packGuardianAuthConfigured')==='true';
+$('intro').textContent=configured?'Sign in to manage Pack Guardian protection settings.':'Create the administrator login used to protect Pack Guardian settings.';
+$('submit').textContent=configured?'Sign in':'Create security login';
+$('confirmWrap').style.display=configured?'none':'block';
+$('password').setAttribute('autocomplete',configured?'current-password':'new-password');
+function b64(bytes){let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s)}
+function unb64(s){const bin=atob(s);return Uint8Array.from(bin,c=>c.charCodeAt(0))}
+async function derive(password,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},base,256);return new Uint8Array(bits)}
+function same(a,b){if(a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a[i]^b[i];return x===0}
+$('form').addEventListener('submit',async e=>{e.preventDefault();$('message').className='muted';
+const username=$('username').value.trim(),password=$('password').value;
+if(!username){$('message').textContent='Enter a username.';return}
+if(password.length<10){$('message').textContent='Use a password with at least 10 characters.';return}
+try{
+if(!configured){if(password!==$('confirm').value){$('message').textContent='Passwords do not match.';return}const salt=crypto.getRandomValues(new Uint8Array(16));const hash=await derive(password,salt);localStorage.setItem('packGuardianAuth',JSON.stringify({username,salt:b64(salt),hash:b64(hash),createdAt:new Date().toISOString()}));localStorage.setItem('packGuardianAuthConfigured','true');sessionStorage.setItem('packGuardianAuthenticated','true');location.href='dashboard.html';}
+else{const saved=JSON.parse(localStorage.getItem('packGuardianAuth')||'null');if(!saved||username!==saved.username){throw new Error('Invalid username or password.')}const hash=await derive(password,unb64(saved.salt));if(!same(hash,unb64(saved.hash)))throw new Error('Invalid username or password.');sessionStorage.setItem('packGuardianAuthenticated','true');location.href='dashboard.html';}
+}catch(err){$('message').className='error';$('message').textContent=err.message||'Security operation failed.'}
+});
+$('back').addEventListener('click',()=>location.href='index.html');
+</script></body></html>
