@@ -19,7 +19,7 @@
   <main>
     <section class="card">
       <h1>Local Protection</h1>
-      <p id="status" class="status">Ready for setup.</p>
+      <p id="status" class="status">Setup has not been completed.</p>
       <button id="setup">Start setup</button>
     </section>
     <section class="card">
@@ -32,8 +32,13 @@
     </section>
   </main>
   <script>
+    const configured = localStorage.getItem('packGuardianConfigured') === 'true';
+    document.getElementById('status').textContent = configured
+      ? 'Setup is complete. Protection configuration is stored locally.'
+      : 'Setup has not been completed.';
+
     document.getElementById('setup').addEventListener('click', () => {
-      document.getElementById('status').textContent = 'Setup wizard foundation is ready.';
+      location.href = 'setup.html';
     });
   </script>
 </body>
