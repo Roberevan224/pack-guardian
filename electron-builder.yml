@@ -6,6 +6,11 @@ directories:
 files:
   - desktop/**
   - package.json
+publish:
+  provider: github
+  owner: Roberevan224
+  repo: pack-guardian
+  releaseType: release
 win:
   target:
     - target: nsis
