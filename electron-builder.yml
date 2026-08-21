@@ -1,0 +1,19 @@
+appId: com.packguardian.desktop
+productName: Pack Guardian
+artifactName: PackGuardian-Setup-${arch}.${ext}
+directories:
+  output: release
+files:
+  - desktop/**
+  - package.json
+win:
+  target:
+    - target: nsis
+      arch:
+        - ia32
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
