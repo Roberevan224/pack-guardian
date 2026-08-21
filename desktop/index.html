@@ -21,6 +21,7 @@
       <h1>Local Protection</h1>
       <p id="status" class="status">Setup has not been completed.</p>
       <button id="setup">Start setup</button>
+      <button id="dashboard" style="display:none">Open dashboard</button>
     </section>
     <section class="card">
       <h2>Protection modes</h2>
@@ -37,9 +38,19 @@
       ? 'Setup is complete. Protection configuration is stored locally.'
       : 'Setup has not been completed.';
 
-    document.getElementById('setup').addEventListener('click', () => {
-      location.href = 'setup.html';
-    });
+    const setupButton = document.getElementById('setup');
+    const dashboardButton = document.getElementById('dashboard');
+    if (configured) {
+      setupButton.textContent = 'Change settings';
+      dashboardButton.style.display = 'inline-block';
+    }
+    setupButton.addEventListener('click', () => { location.href = 'setup.html'; });
+    dashboardButton.addEventListener('click', () => { location.href = 'dashboard.html'; });
+
+    // If the user has completed setup, the dashboard is the normal landing page.
+    if (configured && !sessionStorage.getItem('packGuardianReturnedHome')) {
+      location.replace('dashboard.html');
+    }
   </script>
 </body>
 </html>
