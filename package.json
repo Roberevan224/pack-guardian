@@ -2,7 +2,12 @@
   "name": "pack-guardian",
   "version": "0.1.0",
   "private": true,
+  "productName": "Pack Guardian",
   "description": "Local-first family and organization policy manager",
+  "author": {
+    "name": "Pack Guardian Project",
+    "email": "support@packguardian.local"
+  },
   "main": "desktop/main.js",
   "scripts": {
     "start": "electron .",
@@ -16,5 +21,34 @@
   "devDependencies": {
     "electron": "43.0.0",
     "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.packguardian.desktop",
+    "productName": "Pack Guardian",
+    "publisherName": "Pack Guardian Project",
+    "copyright": "Copyright © 2026 Pack Guardian Project",
+    "artifactName": "PackGuardian-Setup-${version}-x86.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "ia32"
+          ]
+        }
+      ],
+      "publisherName": "Pack Guardian Project"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Pack Guardian"
+    }
   }
 }
