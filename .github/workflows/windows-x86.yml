@@ -67,11 +67,6 @@ jobs:
             throw 'No Windows x86 installer was produced.'
           }
 
-          $metadata = Get-ChildItem release -Filter 'latest*.yml' -File -ErrorAction SilentlyContinue
-          if (!$metadata) {
-            Write-Host 'No latest*.yml was generated during the local build; generating updater metadata is handled during release publishing.'
-          }
-
           Get-ChildItem release -File | Select-Object Name, Length
 
       - name: Upload installer artifact for manual runs
@@ -83,20 +78,19 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish GitHub Release and assets
+      - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = $env:GITHUB_REF_NAME
-          $title = "Pack Guardian $tag"
-
-          # Generate updater metadata without relying on a pre-existing lockfile.
+          # Build again with publishing enabled so electron-builder generates
+          # latest.yml and uploads the installer + updater metadata to GitHub Releases.
+          Remove-Item -Recurse -Force release -ErrorAction SilentlyContinue
           npx electron-builder --windows nsis:ia32 --publish always
 
           if (!(Test-Path release)) {
-            throw 'The release directory was not created during publish.'
+            throw 'The release directory was not created during publishing.'
           }
 
           $assets = Get-ChildItem release -File
@@ -104,18 +98,19 @@ jobs:
             throw 'No release assets were produced.'
           }
 
-          Write-Host 'Release assets:'
-          $assets | Select-Object Name, Length
-
           $installer = $assets | Where-Object { $_.Name -like '*x86.exe' }
           if (!$installer) {
+            Write-Host 'Release directory contents:'
+            $assets | Select-Object Name, Length
             throw 'No Windows x86 installer was found in the release output.'
           }
 
-          gh release create $tag release/* `
-            --repo $env:GITHUB_REPOSITORY `
-            --title $title `
-            --generate-notes `
-            --latest
+          $metadata = $assets | Where-Object { $_.Name -eq 'latest.yml' }
+          if (!$metadata) {
+            Write-Host 'Release directory contents:'
+            $assets | Select-Object Name, Length
+            throw 'latest.yml was not generated. The updater metadata is required.'
+          }
 
-          Write-Host "Published $title with Windows x86 installer and updater metadata."
+          Write-Host 'Published assets:'
+          $assets | Select-Object Name, Length
