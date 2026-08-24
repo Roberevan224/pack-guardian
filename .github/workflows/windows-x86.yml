@@ -21,15 +21,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Set package version from release tag
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         run: |
           $version = $env:GITHUB_REF_NAME.Substring(1)
-          $package = Get-Content package.json -Raw | ConvertFrom-Json
-          $package.version = $version
-          $package | ConvertTo-Json -Depth 20 | Set-Content package.json -Encoding UTF8
+          npm pkg set version=$version
           Write-Host "Building Pack Guardian version $version"
 
       - name: Install dependencies
@@ -38,20 +37,32 @@ jobs:
       - name: Check desktop entry point
         run: npm run check
 
-      - name: Build and publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: npm run release:x86
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-
-      - name: Build installer artifact for manual runs
-        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+      - name: Build Windows x86 installer
         run: npm run dist:x86
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
-      - name: Upload installer artifact
+      - name: List release files
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path release -File | Select-Object Name, Length
+
+      - name: Publish installer to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag release/* --repo $env:GITHUB_REPOSITORY --title "Pack Guardian $tag" --generate-notes
+          } else {
+            gh release upload $tag release/* --repo $env:GITHUB_REPOSITORY --clobber
+          }
+
+      - name: Upload installer artifact for manual runs
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v4
         with:
           name: PackGuardian-Windows-x86
