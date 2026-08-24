@@ -11,6 +11,7 @@ permissions:
 
 env:
   ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: 'true'
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
 jobs:
   build-windows-x86:
@@ -24,11 +25,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          # Do not enable setup-node's npm cache here.
-          # The cache requires a lockfile, while this project intentionally
-          # uses npm install and currently does not require package-lock.json.
 
       - name: Show Node and npm versions
+        shell: pwsh
         run: |
           node --version
           npm --version
@@ -48,26 +47,26 @@ jobs:
         run: npm run check
 
       - name: Build Windows x86 installer
-        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         run: npm run dist:x86
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
-      - name: Build and publish Windows x86 GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: npm run release:x86
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-
-      - name: List release files
+      - name: Verify x86 release output
         shell: pwsh
         run: |
-          if (Test-Path release) {
-            Get-ChildItem -Path release -File | Select-Object Name, Length
-          } else {
+          if (!(Test-Path release)) {
             Write-Error 'The release directory was not created.'
           }
+
+          $installer = Get-ChildItem release -Filter '*x86.exe' -File -ErrorAction SilentlyContinue
+          if (!$installer) {
+            Write-Error 'No Windows x86 installer was produced.'
+          }
+
+          $metadata = Get-ChildItem release -Filter 'latest*.yml' -File -ErrorAction SilentlyContinue
+          if (!$metadata) {
+            Write-Error 'No electron-updater metadata (latest*.yml) was produced.'
+          }
+
+          Get-ChildItem release -File | Select-Object Name, Length
 
       - name: Upload installer artifact for manual runs
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
@@ -77,3 +76,19 @@ jobs:
           path: release/*
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release and assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $title = "Pack Guardian $tag"
+
+          gh release create $tag release/* `
+            --repo $env:GITHUB_REPOSITORY `
+            --title $title `
+            --generate-notes
+
+          Write-Host "Published $title with Windows x86 installer and updater metadata."
