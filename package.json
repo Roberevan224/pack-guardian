@@ -8,6 +8,10 @@
     "name": "Pack Guardian Project",
     "email": "support@packguardian.local"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Roberevan224/pack-guardian.git"
+  },
   "main": "desktop/main.js",
   "scripts": {
     "start": "electron .",
@@ -31,6 +35,14 @@
     "directories": {
       "output": "release"
     },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Roberevan224",
+        "repo": "pack-guardian",
+        "releaseType": "release"
+      }
+    ],
     "win": {
       "target": [
         {
