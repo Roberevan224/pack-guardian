@@ -25,7 +25,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Show Node and npm versions
         shell: pwsh
@@ -49,25 +48,41 @@ jobs:
 
       - name: Build Windows x86 installer
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           Remove-Item -Recurse -Force release -ErrorAction SilentlyContinue
-          npx electron-builder --windows nsis:ia32 --publish never
 
-      - name: Verify x86 release output
-        shell: pwsh
-        run: |
+          if ('${{ startsWith(github.ref, 'refs/tags/v') }}' -eq 'true') {
+            npm run release:x86
+          } else {
+            npm run dist:x86
+          }
+
           if (!(Test-Path release)) {
             throw 'The release directory was not created.'
           }
 
-          $installer = Get-ChildItem release -Filter '*x86.exe' -File -ErrorAction SilentlyContinue
+          $assets = Get-ChildItem release -File
+          if (!$assets) {
+            throw 'No release assets were produced.'
+          }
+
+          Write-Host 'Release directory contents:'
+          $assets | Select-Object Name, Length
+
+          $installer = $assets | Where-Object { $_.Name -like '*x86.exe' }
           if (!$installer) {
-            Write-Host 'Release directory contents:'
-            Get-ChildItem release -File | Select-Object Name, Length
             throw 'No Windows x86 installer was produced.'
           }
 
-          Get-ChildItem release -File | Select-Object Name, Length
+          if ('${{ startsWith(github.ref, 'refs/tags/v') }}' -eq 'true') {
+            $metadata = $assets | Where-Object { $_.Name -eq 'latest.yml' }
+            if (!$metadata) {
+              throw 'latest.yml was not generated. The updater metadata is required.'
+            }
+            Write-Host 'GitHub Release assets and updater metadata were generated successfully.'
+          }
 
       - name: Upload installer artifact for manual runs
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
@@ -77,40 +92,3 @@ jobs:
           path: release/*
           if-no-files-found: error
           retention-days: 30
-
-      - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # Build again with publishing enabled so electron-builder generates
-          # latest.yml and uploads the installer + updater metadata to GitHub Releases.
-          Remove-Item -Recurse -Force release -ErrorAction SilentlyContinue
-          npx electron-builder --windows nsis:ia32 --publish always
-
-          if (!(Test-Path release)) {
-            throw 'The release directory was not created during publishing.'
-          }
-
-          $assets = Get-ChildItem release -File
-          if (!$assets) {
-            throw 'No release assets were produced.'
-          }
-
-          $installer = $assets | Where-Object { $_.Name -like '*x86.exe' }
-          if (!$installer) {
-            Write-Host 'Release directory contents:'
-            $assets | Select-Object Name, Length
-            throw 'No Windows x86 installer was found in the release output.'
-          }
-
-          $metadata = $assets | Where-Object { $_.Name -eq 'latest.yml' }
-          if (!$metadata) {
-            Write-Host 'Release directory contents:'
-            $assets | Select-Object Name, Length
-            throw 'latest.yml was not generated. The updater metadata is required.'
-          }
-
-          Write-Host 'Published assets:'
-          $assets | Select-Object Name, Length
