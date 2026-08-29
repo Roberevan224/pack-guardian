@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pack Guardian Policy Editor</title><style>body{margin:0;background:#101318;color:#eef1f5;font-family:system-ui}main{max-width:900px;margin:auto;padding:28px}.card{background:#171b22;border:1px solid #2b3038;border-radius:14px;padding:20px;margin:14px 0}label{display:block;margin:12px 0}textarea,input{width:100%;box-sizing:border-box;background:#0d1015;color:#fff;border:1px solid #39404b;border-radius:8px;padding:10px}textarea{min-height:120px}button{padding:10px 14px;border:0;border-radius:8px;margin-right:8px;cursor:pointer}.muted{color:#9fb3c8}</style></head>
+<body><main><h1>Pack Guardian Policy Editor</h1><p class="muted">Policies saved here are served locally to the Pack Guardian browser extension.</p>
+<section class="card"><h2>Protection</h2><label><input id="enabled" type="checkbox"> Protection enabled</label><label><input id="adult" type="checkbox"> Block adult-content category</label><label><input id="gambling" type="checkbox"> Block gambling category</label><label><input id="malware" type="checkbox"> Block malware/phishing category</label></section>
+<section class="card"><h2>Blocked domains</h2><p class="muted">Enter one domain per line. Use domains you are authorized to manage.</p><textarea id="blocked" placeholder="example.org"></textarea></section>
+<section class="card"><h2>Allowed domains</h2><p class="muted">Allowed entries take precedence over matching blocked entries.</p><textarea id="allowed" placeholder="school.example"></textarea></section>
+<section class="card"><button id="save">Save policy</button><button id="reload">Reload</button><span id="status" class="muted"></span></section></main>
+<script>
+const $=id=>document.getElementById(id);
+function lines(v){return v.split(/\r?\n/).map(x=>x.trim().toLowerCase()).filter(Boolean)}
+async function load(){const r=await fetch('file://policy').catch(()=>null); if(!r)return;}
+async function getPolicy(){const r=await fetch('http://127.0.0.1:48721/policy'); return r.json()}
+async function refresh(){try{const p=await getPolicy(); $('enabled').checked=p.enabled!==false; $('adult').checked=p.categories?.adult!==false; $('gambling').checked=p.categories?.gambling!==false; $('malware').checked=p.categories?.malware!==false; $('blocked').value=(p.blockedDomains||[]).join('\n'); $('allowed').value=(p.allowedDomains||[]).join('\n'); $('status').textContent='Loaded '+(p.updatedAt||'local policy');}catch(e){$('status').textContent='Policy service is not running.'}}
+$('save').onclick=async()=>{$('status').textContent='Saving...'; try{const r=await fetch('http://127.0.0.1:48721/policy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})}); if(!r.ok)throw Error();}catch(e){$('status').textContent='The local editor needs desktop write access; use the Save Policy button in the dashboard build.'}};
+$('reload').onclick=refresh; refresh();
+</script></body></html>
