@@ -4,62 +4,31 @@
   "private": true,
   "productName": "Pack Guardian",
   "description": "Local-first family and organization policy manager",
-  "author": {
-    "name": "Pack Guardian Project",
-    "email": "support@packguardian.local"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/Roberevan224/pack-guardian.git"
-  },
+  "author": {"name": "Pack Guardian Project", "email": "support@packguardian.local"},
+  "repository": {"type": "git", "url": "https://github.com/Roberevan224/pack-guardian.git"},
   "main": "desktop/main.js",
   "scripts": {
     "start": "electron .",
-    "check": "node --check desktop/main.js",
+    "check": "node --check desktop/main.js && node --check desktop/policy-server.js && node --check desktop/preload.js",
     "dist:x86": "electron-builder --windows nsis:ia32 --publish never",
-    "release:x86": "electron-builder --windows nsis:ia32 --publish always"
+    "release:x86": "electron-builder --windows nsis:ia32 --publish always",
+    "dist:deb": "electron-builder --linux deb --publish never",
+    "release:deb": "electron-builder --linux deb --publish always"
   },
-  "dependencies": {
-    "electron-updater": "^6.6.2"
-  },
-  "devDependencies": {
-    "electron": "43.0.0",
-    "electron-builder": "26.0.12"
-  },
+  "dependencies": {"electron-updater": "^6.6.2"},
+  "devDependencies": {"electron": "43.0.0", "electron-builder": "26.0.12"},
   "build": {
     "appId": "com.packguardian.desktop",
     "productName": "Pack Guardian",
     "publisherName": "Pack Guardian Project",
     "copyright": "Copyright © 2026 Pack Guardian Project",
-    "artifactName": "PackGuardian-Setup-${version}-x86.${ext}",
-    "directories": {
-      "output": "release"
-    },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "Roberevan224",
-        "repo": "pack-guardian",
-        "releaseType": "release"
-      }
-    ],
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "ia32"
-          ]
-        }
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "perMachine": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "Pack Guardian"
-    }
+    "artifactName": "PackGuardian-${version}-${os}-${arch}.${ext}",
+    "directories": {"output": "release"},
+    "files": ["desktop/**/*", "extension/**/*", "package.json"],
+    "publish": [{"provider": "github", "owner": "Roberevan224", "repo": "pack-guardian", "releaseType": "release"}],
+    "win": {"target": [{"target": "nsis", "arch": ["ia32"]}]},
+    "linux": {"target": [{"target": "deb", "arch": ["x64"]}], "category": "Education"},
+    "deb": {"depends": ["libgtk-3-0", "libnss3", "libxss1", "libasound2"]},
+    "nsis": {"oneClick": false, "allowToChangeInstallationDirectory": true, "perMachine": true, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "Pack Guardian"}
   }
 }
