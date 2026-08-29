@@ -1,56 +1,11 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pack Guardian</title>
-  <style>
-    :root { color-scheme: dark; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: #101318; color: #eef1f5; }
-    header { padding: 20px 24px; border-bottom: 1px solid #2b3038; }
-    main { max-width: 1000px; margin: auto; padding: 24px; }
-    .card { background: #171b22; border: 1px solid #2b3038; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
-    button { padding: 10px 14px; border: 0; border-radius: 9px; cursor: pointer; }
-    .status { color: #9fb3c8; }
-  </style>
-</head>
-<body>
-  <header><strong>🐺 Pack Guardian</strong></header>
-  <main>
-    <section class="card">
-      <h1>Local Protection</h1>
-      <p id="status" class="status">Setup has not been completed.</p>
-      <button id="setup">Start setup</button>
-      <button id="dashboard" style="display:none">Open dashboard</button>
-    </section>
-    <section class="card">
-      <h2>Protection modes</h2>
-      <p>Family · Organization · Local-only</p>
-    </section>
-    <section class="card">
-      <h2>Privacy</h2>
-      <p>Policy discovery is designed to be read-only and should not bypass another administrator's controls.</p>
-    </section>
-  </main>
-  <script>
-    const configured = localStorage.getItem('packGuardianConfigured') === 'true';
-    document.getElementById('status').textContent = configured
-      ? 'Setup is complete. Protection configuration is stored locally.'
-      : 'Setup has not been completed.';
-
-    const setupButton = document.getElementById('setup');
-    const dashboardButton = document.getElementById('dashboard');
-    if (configured) {
-      setupButton.textContent = 'Change settings';
-      dashboardButton.style.display = 'inline-block';
-    }
-    setupButton.addEventListener('click', () => { location.href = 'setup.html'; });
-    dashboardButton.addEventListener('click', () => { location.href = 'dashboard.html'; });
-
-    // If the user has completed setup, the dashboard is the normal landing page.
-    if (configured && !sessionStorage.getItem('packGuardianReturnedHome')) {
-      location.replace('dashboard.html');
-    }
-  </script>
-</body>
-</html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pack Guardian</title><style>:root{color-scheme:dark}body{margin:0;font-family:system-ui,sans-serif;background:#101318;color:#eef1f5}header{padding:20px 24px;border-bottom:1px solid #2b3038}main{max-width:1000px;margin:auto;padding:24px}.card{background:#171b22;border:1px solid #2b3038;border-radius:14px;padding:20px;margin-bottom:16px}button{padding:10px 14px;border:0;border-radius:9px;cursor:pointer;margin:4px}.status{color:#9fb3c8}</style></head>
+<body><header><strong>🐺 Pack Guardian</strong></header><main>
+<section class="card"><h1>Local Protection</h1><p id="status" class="status">Setup has not been completed.</p><button id="setup">Start setup</button><button id="dashboard" style="display:none">Open dashboard</button><button id="policy">Policy editor</button></section>
+<section class="card"><h2>Policy synchronization</h2><p>Desktop policy service: <span id="syncStatus">Checking...</span></p><p class="status">The browser extension can synchronize the administrator policy from this device while Pack Guardian is running.</p></section>
+<section class="card"><h2>Protection modes</h2><p>Family · Organization · Local-only</p></section>
+<section class="card"><h2>Privacy</h2><p>Policy discovery is designed to be read-only and should not bypass another administrator's controls.</p></section>
+</main><script>
+const configured=localStorage.getItem('packGuardianConfigured')==='true';document.getElementById('status').textContent=configured?'Setup is complete. Protection configuration is stored locally.':'Setup has not been completed.';const setup=document.getElementById('setup'),dash=document.getElementById('dashboard');if(configured){setup.textContent='Change settings';dash.style.display='inline-block'}setup.onclick=()=>location.href='setup.html';dash.onclick=()=>location.href='dashboard.html';document.getElementById('policy').onclick=()=>location.href='policy-editor.html';fetch('http://127.0.0.1:48721/health').then(r=>r.ok?document.getElementById('syncStatus').textContent='Online':'').catch(()=>document.getElementById('syncStatus').textContent='Offline');if(configured&&!sessionStorage.getItem('packGuardianReturnedHome'))location.replace('dashboard.html');
+</script></body></html>
