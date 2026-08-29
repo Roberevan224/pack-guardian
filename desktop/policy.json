@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "enabled": true,
+  "categories": {
+    "adult": true,
+    "gambling": true,
+    "malware": true
+  },
+  "blockedDomains": [],
+  "allowedDomains": [],
+  "updatedAt": null
+}
