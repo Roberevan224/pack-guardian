@@ -1,16 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Pack Guardian",
-  "version": "0.1.0",
-  "description": "Local-first content policy enforcement for supported Chromium browsers.",
-  "permissions": ["storage", "declarativeNetRequest", "declarativeNetRequestWithHostAccess"],
+  "version": "0.1.3",
+  "description": "Local-first content policy enforcement with administrator policy synchronization.",
+  "permissions": ["storage", "alarms", "declarativeNetRequest", "declarativeNetRequestWithHostAccess"],
   "host_permissions": ["<all_urls>"],
   "background": {"service_worker": "service-worker.js"},
   "action": {"default_title": "Pack Guardian"},
-  "options_page": "options.html",
-  "declarative_net_request": {
-    "rule_resources": [
-      {"id": "packguardian_rules", "enabled": true, "path": "rules.json"}
-    ]
-  }
+  "options_page": "options.html"
 }
