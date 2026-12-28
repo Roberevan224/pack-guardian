@@ -7,7 +7,8 @@ This branch begins the migration from Electron to a native Rust desktop applicat
 - `apps/desktop`: native desktop UI built with eframe/egui (no Electron, Tauri, or embedded webview).
 - `crates/policy-engine`: shared versioned policy model, domain validation, normalization, and tests.
 - `extension/`: existing Chromium Manifest V3 extension remains JavaScript because Chromium extension service workers and browser APIs are JavaScript-based.
-- Future Rust crates: local policy service, sync client, audit/event store, platform enforcement adapters, and signed updater.
+- `crates/enterprise-control`: tenant/member/device models, role-based permissions, scoped device-action authorization, and hash-chained audit events.
+- Future Rust crates: authenticated local policy service, sync client, platform enforcement adapters, and signed updater.
 
 ## Current milestone
 
@@ -25,6 +26,10 @@ Install Rust (stable) and the platform's native GUI build prerequisites, then ru
 cargo test --workspace
 cargo run -p pack-guardian-desktop
 ```
+
+## Enterprise management foundation
+
+See `ENTERPRISE_CONTROL.md` for roles, tenant boundaries, device lifecycle, the limited device-action allowlist, and audit design. These are domain models and authorization checks only; they are not yet connected to a login system, network API, remote agent, or production database.
 
 ## Important limitations
 
