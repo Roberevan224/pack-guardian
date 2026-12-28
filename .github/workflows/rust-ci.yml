@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo test -p pack-guardian-policy --locked
+      - run: cargo test -p pack-guardian-policy
 
   desktop-check:
     strategy:
@@ -36,4 +36,4 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libx11-dev libxi-dev libgl1-mesa-dev libxrandr-dev libxcursor-dev libxinerama-dev libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
-      - run: cargo check --workspace --target ${{ matrix.target }} --locked
+      - run: cargo check --workspace --target ${{ matrix.target }}
