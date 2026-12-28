@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo test -p pack-guardian-policy
+      - run: cargo test --workspace
 
   desktop-check:
     strategy:
