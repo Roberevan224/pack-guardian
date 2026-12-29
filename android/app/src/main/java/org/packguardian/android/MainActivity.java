@@ -2,7 +2,9 @@ package org.packguardian.android;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.content.SharedPreferences;\nimport android.content.Intent;\nimport android.net.Uri;
+import android.content.SharedPreferences;
+import android.content.Intent;
+import android.net.Uri;
 import android.graphics.Typeface;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,7 +17,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Set;\nimport java.net.HttpURLConnection;\nimport java.net.URL;\nimport org.json.JSONObject;
+import java.util.Set;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private SharedPreferences prefs;
@@ -23,7 +28,8 @@ public class MainActivity extends Activity {
     private final ArrayList<String> allowed = new ArrayList<>();
     private LinearLayout blockedList;
     private LinearLayout allowedList;
-    private CheckBox enabled;\n    private TextView updateStatus;
+    private CheckBox enabled;
+    private TextView updateStatus;
 
     @Override
     public void onCreate(Bundle state) {
