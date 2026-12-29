@@ -2,7 +2,7 @@ package org.packguardian.android;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.content.SharedPreferences;
+import android.content.SharedPreferences;\nimport android.content.Intent;\nimport android.net.Uri;
 import android.graphics.Typeface;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,7 +15,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Set;
+import java.util.Set;\nimport java.net.HttpURLConnection;\nimport java.net.URL;\nimport org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private SharedPreferences prefs;
@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
     private final ArrayList<String> allowed = new ArrayList<>();
     private LinearLayout blockedList;
     private LinearLayout allowedList;
-    private CheckBox enabled;
+    private CheckBox enabled;\n    private TextView updateStatus;
 
     @Override
     public void onCreate(Bundle state) {
@@ -143,6 +143,47 @@ public class MainActivity extends Activity {
             empty.setText("No domains added");
             container.addView(empty);
         }
+    }
+
+    private void checkForUpdates() {
+        updateStatus.setText("Checking GitHub Releases...");
+        new Thread(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL("https://api.github.com/repos/Roberevan224/pack-guardian/releases/latest");
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+                connection.setRequestProperty("Accept", "application/vnd.github+json");
+                int code = connection.getResponseCode();
+                if (code == 404) {
+                    runOnUiThread(() -> updateStatus.setText("No published release is available yet."));
+                    return;
+                }
+                if (code != 200) throw new Exception("GitHub returned HTTP " + code);
+                java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream();
+                java.io.InputStream input = connection.getInputStream();
+                byte[] buffer = new byte[4096];
+                int count;
+                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                input.close();
+                JSONObject release = new JSONObject(output.toString("UTF-8"));
+                String tag = release.optString("tag_name", "latest");
+                String page = release.optString("html_url", "https://github.com/Roberevan224/pack-guardian/releases");
+                runOnUiThread(() -> {
+                    updateStatus.setText("Latest published release: " + tag + ". Open the release page to review and install it.");
+                    Button open = new Button(this);
+                    open.setText("Open release page");
+                    open.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(page))));
+                    ((ViewGroup) updateStatus.getParent()).addView(open);
+                });
+            } catch (Exception error) {
+                runOnUiThread(() -> updateStatus.setText("Update check failed: " + error.getMessage()));
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }).start();
     }
 
     private void savePolicy() {
