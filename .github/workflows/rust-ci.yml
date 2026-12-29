@@ -53,7 +53,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y zip libx11-dev libxi-dev libgl1-mesa-dev libxrandr-dev libxcursor-dev libxinerama-dev libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
 
-      - name: Build native desktop application
+      - name: Build native desktop application (Windows, static MSVC runtime)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:RUSTFLAGS = "-C target-feature=+crt-static"
+          cargo build --release --package pack-guardian-desktop --bin pack-guardian --target ${{ matrix.target }}
+
+      - name: Build native desktop application (Linux)
+        if: runner.os == 'Linux'
         run: cargo build --release --package pack-guardian-desktop --bin pack-guardian --target ${{ matrix.target }}
 
       - name: Assemble Windows ZIP
