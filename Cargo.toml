@@ -1,0 +1,19 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/policy-engine",
+  "crates/enterprise-control",
+  "crates/backend",
+  "apps/desktop",
+]
+
+[workspace.package]
+version = "0.3.0"
+edition = "2021"
+license = "MIT"
+authors = ["Pack Guardian Project"]
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }

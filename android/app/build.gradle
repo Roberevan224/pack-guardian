@@ -1,0 +1,21 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'org.packguardian.android'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'org.packguardian.android'
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName '0.1.0-preview'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_8
+        targetCompatibility JavaVersion.VERSION_8
+    }
+}
