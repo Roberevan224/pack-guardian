@@ -17,5 +17,6 @@ serde_json.workspace = true
 chrono.workspace = true
 uuid = { version = "1", features = ["v4", "serde"] }
 tower-http = { version = "0.6", features = ["trace", "limit"] }
+sha2 = "0.10"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
